@@ -1,11 +1,5 @@
-# What
+# Dev setup
 
-A few scripts for setting up a new machine. 
+On macOS, install Apple's Command Line Tools (`xcode-select --install`) and use Python 3.9 or later. Run `python3 macos/setup.py --help` for usage, or run it without arguments to preview the changes.
 
-# Setup
-
-### OSX
-
-```bash
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/aaronjoslinwangdu/dev/HEAD/osx/init.sh)"
-```
+Rollback restores configs only; it doesn't uninstall packages or Neovim downloads. Install Rex separately for the Hammerspoon terminal shortcut.
