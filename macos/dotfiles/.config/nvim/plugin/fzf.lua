@@ -5,7 +5,7 @@ vim.pack.add({
 
 local fzf = require("fzf-lua")
 fzf.setup({
-	ui_select = true,
+	ui_select = {},
 	oldfiles = {
 		include_current_session = true,
 		cwd_only = true,
