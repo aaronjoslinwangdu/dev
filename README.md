@@ -4,8 +4,8 @@ A few scripts for setting up a new machine.
 
 # Setup
 
-### OSX
+### macOS
 
 ```bash
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/aaronjoslinwangdu/dev/HEAD/osx/init.sh)"
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/aaronjoslinwangdu/dev/HEAD/macos/init.sh)"
 ```

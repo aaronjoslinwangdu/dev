@@ -34,7 +34,7 @@ else
   echo "skipping xcode-select installation"
 fi
 
-pushd "$HOME"/personal/dev/osx > /dev/null || exit
+pushd "$HOME"/personal/dev/macos > /dev/null || exit
 
 echo ""
 ./apps.sh --dry

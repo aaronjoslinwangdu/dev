@@ -78,7 +78,7 @@ replace_and_append_delimited_file() {
 }
 
 
-pushd "$HOME"/personal/dev/osx/dotfiles > /dev/null || exit
+pushd "$HOME"/personal/dev/macos/dotfiles > /dev/null || exit
 
 echo "===== dotfiles.sh ====="
 copy_dir .config ~/.config
