@@ -10,19 +10,7 @@ require("lualine").setup({
 		lualine_a = { "mode" },
 		lualine_b = { "branch" },
 		lualine_c = {
-			{
-				"filename",
-				path = 0,
-				file_status = true,
-				newfile_status = false,
-				shorting_target = 10,
-				symbols = {
-					modified = "[+]",
-					readonly = "[-]",
-					unnamed = "[No Name]",
-					newfile = "[New]",
-				},
-			},
+			{ "filename", shorting_target = 10 },
 		},
 		lualine_x = {},
 		lualine_y = { "filetype" },

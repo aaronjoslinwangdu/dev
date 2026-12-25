@@ -1,50 +1,5 @@
 local M = {}
 
-function M.merge(t1, t2)
-	local merged = {}
-	for k, v in pairs(t1) do
-		merged[k] = v
-	end
-	if t2 ~= nil then
-		for k, v in pairs(t2) do
-			merged[k] = v
-		end
-	end
-	return merged
-end
-
-function M.keys(t)
-	local keys = {}
-	for k, _ in pairs(t) do
-		table.insert(keys, k)
-	end
-	return keys
-end
-
-function M.values(t)
-	local values = {}
-	for _, v in pairs(t) do
-		table.insert(values, v)
-	end
-	return values
-end
-
-function M.map(t, fn)
-	local mapped = {}
-	for _, v in pairs(t) do
-		table.insert(mapped, fn(v))
-	end
-	return mapped
-end
-
-function M.split(s, delimiter)
-	local result = {}
-	for match in (s .. delimiter):gmatch("(.-)" .. delimiter) do
-		table.insert(result, match)
-	end
-	return result
-end
-
 local function github_repo(remote)
 	local host, path = remote:match("^https://([^/]+)/([^?#]+)$")
 	if host then
