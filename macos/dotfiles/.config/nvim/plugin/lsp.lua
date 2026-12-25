@@ -5,16 +5,13 @@ vim.pack.add({
 	"https://www.github.com/neovim/nvim-lspconfig",
 })
 
-local utils = require("utils")
+local tools = require("language_tools")
 
--- TODO: just use the lsp name as the key
-local SERVERS = {
-	astro = {},
+local settings = {
 	clangd = {
 		cmd = { "clangd", "--log=verbose" },
-    filetypes = { "c", "cpp", "h" },
+		filetypes = { "c", "cpp", "h" },
 	},
-	cssls = {},
 	elixirls = {
 		flags = {
 			debounce_text_changes = 150,
@@ -24,9 +21,6 @@ local SERVERS = {
 			fetchDeps = false,
 		},
 	},
-	eslint = {},
-	gopls = {},
-	html = {},
 	lua_ls = {
 		settings = {
 			Lua = {
@@ -54,8 +48,6 @@ local SERVERS = {
 			},
 		},
 	},
-	ts_ls = {},
-	vimls = {},
 	rust_analyzer = {
 		rust_analyzer = {
 			cargo = {
@@ -66,23 +58,14 @@ local SERVERS = {
 }
 
 require("mason").setup()
-require("mason-lspconfig").setup()
 
-local defaults = {
-	-- TODO: this is not great, look into it
-	capabilities = require("cmp_nvim_lsp").default_capabilities(),
-	handlers = {
-		["textDocument/hover"] = vim.lsp.buf.hover({ border = "rounded" }),
-		["textDocument/signatureHelp"] = vim.lsp.buf.signature_help({ border = "rounded" }),
-	},
-}
-
-for server, extras in pairs(SERVERS) do
-	local opts = utils.merge(defaults, extras or {})
-	vim.lsp.config(server, opts)
+local servers = vim.tbl_keys(tools.servers)
+local capabilities = require("cmp_nvim_lsp").default_capabilities()
+for _, server in ipairs(servers) do
+	vim.lsp.config(server, vim.tbl_extend("force", { capabilities = capabilities }, settings[server] or {}))
 end
 
-vim.lsp.enable(utils.keys(SERVERS))
+require("mason-lspconfig").setup({ automatic_enable = servers })
 
 vim.o.winborder = "single"
 vim.keymap.set("n", "K", function()
