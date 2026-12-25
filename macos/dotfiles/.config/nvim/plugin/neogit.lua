@@ -7,7 +7,6 @@ vim.pack.add({
 local neogit = require("neogit")
 neogit.setup({
   treesitter_diff_highlight = true,
-  word_diff_highlight = true,
   process_spinner = true,
 	disable_relative_line_numbers = false,
   integrations = {

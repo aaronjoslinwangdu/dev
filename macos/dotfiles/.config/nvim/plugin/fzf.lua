@@ -5,6 +5,7 @@ vim.pack.add({
 
 local fzf = require("fzf-lua")
 fzf.setup({
+	ui_select = {},
 	oldfiles = {
 		include_current_session = true,
 		cwd_only = true,
@@ -30,9 +31,6 @@ fzf.setup({
 		},
 	},
 })
-
--- use for code actions
-fzf.register_ui_select()
 
 vim.keymap.set("n", "<leader>sf", fzf.files)
 vim.keymap.set("n", "<leader>sr", fzf.oldfiles)

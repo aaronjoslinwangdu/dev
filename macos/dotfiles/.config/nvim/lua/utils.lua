@@ -1,97 +1,78 @@
 local M = {}
 
-function M.merge(t1, t2)
-	local merged = {}
-	for k, v in pairs(t1) do
-		merged[k] = v
-	end
-	if t2 ~= nil then
-		for k, v in pairs(t2) do
-			merged[k] = v
+local function github_repo(remote)
+	local host, path = remote:match("^https://([^/]+)/([^?#]+)$")
+	if host then
+		if host ~= "github.com" and host ~= "www.github.com" then
+			return nil
 		end
+	else
+		path = remote:match("^git@github%.com:(.+)$") or remote:match("^ssh://git@github%.com/(.+)$")
 	end
-	return merged
-end
-
-function M.keys(t)
-	local keys = {}
-	for k, _ in pairs(t) do
-		table.insert(keys, k)
+	if not path then
+		return nil
 	end
-	return keys
-end
-
-function M.values(t)
-	local values = {}
-	for _, v in pairs(t) do
-		table.insert(values, v)
-	end
-	return values
-end
-
-function M.map(t, fn)
-	local mapped = {}
-	for _, v in pairs(t) do
-		table.insert(mapped, fn(v))
-	end
-	return mapped
-end
-
-function M.split(s, delimiter)
-	local result = {}
-	for match in (s .. delimiter):gmatch("(.-)" .. delimiter) do
-		table.insert(result, match)
-	end
-	return result
+	path = path:gsub("/+$", ""):gsub("%.git$", "")
+	return path:match("^[%w_.-]+/[%w_.-]+$")
 end
 
 function M.open_selected_region_in_github()
-	local remote = vim.fn.system("git config --get remote.origin.url")
-	if remote == "" then
-		vim.notify("Error: no remote or not in git repository", vim.log.levels.ERROR)
-		return
+	local function warn(message)
+		vim.notify(message, vim.log.levels.WARN)
 	end
 
-	local account_and_repo = string.match(remote, "https://github.com/(.+).git")
-		or string.match(remote, "git@github.com:(.+).git")
-	if not account_and_repo then
-		vim.notify("Error: unable to parse remote", vim.log.levels.ERROR)
-		return
+	local file = vim.api.nvim_buf_get_name(0)
+	if file == "" or vim.bo.buftype ~= "" then
+		return warn("Not a file buffer")
+	end
+	if vim.fn.executable("git") ~= 1 then
+		return warn("Git is not available")
+	end
+	local dir = vim.fs.dirname(file)
+	-- Resolve symlinked directories, but preserve the filename (which Git may track as a symlink).
+	dir = vim.uv.fs_realpath(dir) or dir
+	local function git(...)
+		local result = vim.system({ "git", "-C", dir, ... }, { text = true }):wait(3000)
+		if result.code == 0 then
+			return (result.stdout:gsub("\n$", ""))
+		end
 	end
 
-	local account, repo = string.match(account_and_repo, "(.+)/(.+)")
-	if not (account and repo) then
-		vim.notify("Error: unable to parse account and repository", vim.log.levels.ERROR)
-		return
+	local root = git("rev-parse", "--show-toplevel")
+	local path = root and vim.fs.relpath(root, vim.fs.joinpath(dir, vim.fs.basename(file)))
+	if not path then
+		return warn("This file is not in a Git worktree")
+	end
+	local remote = git("remote", "get-url", "origin")
+	local repo = remote and github_repo(remote)
+	if not repo then
+		return warn("This repo has no GitHub origin")
+	end
+	local sha = git("rev-parse", "--verify", "HEAD")
+	if not sha then
+		return warn("This repo has no commit at HEAD")
+	end
+	local committed = git("show", sha .. ":" .. path)
+	if committed == nil then
+		return warn("This file does not exist in HEAD; commit it before opening it on GitHub")
 	end
 
-	local sha = vim.fn.system("git rev-parse HEAD")
-	local abs_path = vim.fn.expand("%:~")
-	local rel_path = string.match(abs_path, ".+" .. repo .. "/(.+)")
-	if not rel_path then
-		vim.notify("Error: unable to parse relative path", vim.log.levels.ERROR)
-		return
+	local encoded = table.concat(vim.tbl_map(function(part)
+		return vim.uri_encode(part, "rfc3986")
+	end, vim.split(path, "/", { plain = true })), "/")
+	local url = "https://github.com/" .. repo .. "/blob/" .. sha .. "/" .. encoded
+	local buffer = table.concat(vim.api.nvim_buf_get_lines(0, 0, -1, false), "\n")
+	if buffer == committed then
+		local line = vim.fn.line(".")
+		local mode = vim.fn.mode()
+		local visual = mode == "v" or mode == "V" or mode == "\22"
+		local anchor = visual and vim.fn.line("v") or line
+		local first, last = math.min(line, anchor), math.max(line, anchor)
+		url = url .. "#L" .. first .. (first ~= last and "-L" .. last or "")
+	else
+		warn("Buffer differs from HEAD; opening the committed file without line numbers")
 	end
-
-	local line_start, line_end = vim.fn.getpos("v")[2], vim.fn.getpos(".")[2]
-
-	if line_end < line_start then
-		line_start, line_end = line_end, line_start
-	end
-
-	local url = table.concat({
-		"https://www.github.com",
-		account,
-		repo,
-		"blob",
-		sha,
-		rel_path,
-	}, "/")
-
-	local line_ref = "#L" .. line_start .. (line_start ~= line_end and "-L" .. line_end or "")
-	local url_and_line_ref = string.gsub(url .. line_ref, "%s+", "")
-
-	vim.ui.open(url_and_line_ref)
+	vim.ui.open(url)
 end
 
 function M.yank_path()
