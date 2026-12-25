@@ -3,6 +3,7 @@ vim.pack.add({
 	"https://www.github.com/williamboman/mason.nvim",
 	"https://www.github.com/williamboman/mason-lspconfig.nvim",
 	"https://www.github.com/neovim/nvim-lspconfig",
+	"https://www.github.com/JetBrains/intellij-lsp.nvim",
 })
 
 local tools = require("language_tools")
@@ -66,6 +67,15 @@ for _, server in ipairs(servers) do
 end
 
 require("mason-lspconfig").setup({ automatic_enable = servers })
+
+require("intellij-lsp").setup({
+	completion = false,
+	references = false,
+	keymaps = false,
+	single_key_select = false,
+	inlay_hints = false,
+	signature_help = false,
+})
 
 vim.o.winborder = "single"
 vim.keymap.set("n", "K", function()
